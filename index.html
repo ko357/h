@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>اختبار الإدارة والتنظيم - صفحة واحدة لكل سؤال</title>
+
+  <style>
+    body {
+            font-family: 'Inter', Tahoma, Arial, sans-serif;
+            background-color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column; /* لترتيب المحتوى والتذييل */
+            align-items: center;
+            justify-content: center;
+        }
+        .main-content {
+            flex-grow: 1; /* للسماح للمحتوى الرئيسي بالنمو */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        .quiz-container {
+            max-width: 700px;
+            width: 95%;
+        }
+        .question-card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+            border-radius: 16px;
+        }
+        .option-label {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-label:hover:not(.selected) {
+            background-color: #f3f4f6;
+        }
+        .selected {
+            border-color: #059669 !important;
+            background-color: #ecfdf5 !important;
+            font-weight: 600;
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        /* Custom styling for radio buttons to hide them */
+        .option-input[type="radio"]:checked + .option-label {
+             border-color: #059669 !important;
+             background-color: #ecfdf5 !important;
+             font-weight: 600;
+        }
+  </style>
+
+  
+</head>
+<body>
+  <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    
+
+
+
+    <div class="main-content">
+        <div id="app" class="quiz-container mx-auto p-4 py-8">
+            
+            <header class="text-center mb-6 p-4 bg-white rounded-xl shadow-lg border-b-4 border-primary">
+                <h1 class="text-3xl font-bold text-primary mb-2">الاختبار الإلكتروني التفاعلي</h1>
+                <p class="text-lg text-gray-600">السؤال: <span id="current-q-num">1</span> من <span id="total-q-count">40</span></p>
+                <div id="progress-bar" class="w-full bg-gray-200 rounded-full h-2.5 mt-4">
+                    <div class="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </header>
+
+            <div id="quiz-area" class="question-card bg-white p-6 md:p-8">
+                <!-- Question and options will be rendered here -->
+            </div>
+
+            <div id="navigation-area" class="mt-6 flex justify-end">
+                <button id="next-button" onclick="nextQuestion()" class="hidden bg-secondary hover:bg-orange-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200 text-lg shadow-md disabled" disabled>
+                    السؤال التالي &larr;
+                </button>
+                <button id="submit-button" onclick="submitQuiz()" class="hidden bg-primary hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200 text-lg shadow-md">
+                    عرض النتيجة النهائية
+                </button>
+            </div>
+
+            <div id="results-area" class="hidden mt-10 p-6 bg-white rounded-xl shadow-lg">
+                <h2 class="text-3xl font-extrabold text-center mb-6 text-primary">نتائج الاختبار</h2>
+                <p id="score-text" class="text-2xl text-center mb-8 font-bold"></p>
+                
+                <h3 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">تفاصيل مراجعة إجاباتك:</h3>
+                <div id="review-area" class="space-y-4">
+                    <!-- Detailed review will be rendered here -->
+                </div>
+                
+                <button onclick="window.location.reload()" class="w-full bg-primary hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md mt-8">
+                    بدء اختبار جديد
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- تذييل الصفحة (المطور ورقم الهاتف) -->
+    <footer class="w-full bg-gray-800 text-white mt-10 p-4 text-center">
+        <p class="text-sm">
+            تم التطوير بواسطة: <span class="font-bold text-primary">A/kourdy</span>
+        </p>
+        <p class="text-sm mt-1">
+            للتواصل: <span class="font-bold text-secondary">01101678072</span>
+        </p>
+    </footer>
+
+  <script>
+    tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Tahoma', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#059669', // Emerald 600
+                        'secondary': '#f97316', // Orange 600
+                        'success': '#10b981', // Emerald 500
+                        'error': '#ef4444', // Red 500
+                    }
+                }
+            }
+        }
+
+// الأسئلة (نفس الأسئلة الـ 40 من الرد السابق لضمان التغطية)
+        const questions = [
+            { q: "النشاط الإنساني الهادف الذي يلزم لتحقيقه وجود إدارة عند تعدد الأنشطة، ويعبر عن مجموعة من الوظائف التي تؤدي لتحقيق هدف محدد، يسمى:", options: ["التنظيم", "الإدارة", "التخطيط الاستراتيجي", "السلوك التنظيمي"], answer: "الإدارة", rationale: "الإدارة هي التعريف الشامل للعملية التي تشمل التخطيط والتنظيم والتوجيه والرقابة لتحقيق الأهداف." },
+            { q: "العنصر الذي يمثل القدرة على تطبيق العلم الإداري ببراعة ومهارة في المواقف المختلفة يسمى:", options: ["العلم (الأساس المعرفي)", "التخطيط التشغيلي", "الفن (الخبرة والمهارة)", "الرقابة"], answer: "الفن (الخبرة والمهارة)", rationale: "فن الإدارة هو القدرة على تطبيق المبادئ الإدارية النظرية بمهارة وحكمة في الواقع العملي." },
+            { q: "الوظيفة الإدارية التي تعنى بـ 'التفكير مسبقاً فيما سيتم مستقبلاً، وحصر الموارد وتوجيهها نحو الأهداف' هي:", options: ["التنظيم", "التوجيه", "التخطيط", "الرقابة"], answer: "التخطيط", rationale: "التخطيط هو الوظيفة الأولى التي تهتم بتحديد الأهداف ورسم الخرائط اللازمة لتحقيقها في المستقبل." },
+            { q: "عندما يتم قياس الأداء الفعلي ومقارنته بـ الأداء المستهدف، ثم اتخاذ الإجراءات التصحيحية، فإن هذه العملية تمثل وظيفة:", options: ["التنظيم", "التخطيط", "التوجيه", "الرقابة"], answer: "الرقابة", rationale: "الرقابة هي عملية تقييم الأداء الفعلي ومقارنته بالمعايير المحددة (الأداء المستهدف)." },
+            { q: "'تجمع (اتحاد) للإمكانات المادية والبشرية من أجل تحقيق أهداف محددة' هو تعريف:", options: ["التخطيط الاستراتيجي", "منظمة الأعمال", "التوجيه", "الرقابة"], answer: "منظمة الأعمال", rationale: "منظمة الأعمال هي كيان يجمع الموارد البشرية والمادية لتحقيق هدف (عادةً الربح)." },
+            { q: "التخطيط الذي يتميز بأنه 'بعيد المدى' ويحدد 'الاتجاه العام للمنظمة' يسمى:", options: ["التخطيط التشغيلي", "التخطيط التكتيكي", "التخطيط الإداري", "التخطيط الاستراتيجي"], answer: "التخطيط الاستراتيجي", rationale: "التخطيط الاستراتيجي هو تفكير بعيد المدى يحدد الرؤية والرسالة الشاملة للمنظمة." },
+            { q: "إذا كانت المنظمة تتصف بـ 'العمل بالطريقة الصحيحة' ولكنها تفشل في 'بلوغ أهدافها'، فإنها تعاني من نقص في:", options: ["الكفاءة", "الفعالية", "الرقابة التشغيلية", "التخصص الوظيفي"], answer: "الفعالية", rationale: "الكفاءة تعني 'العمل بالطريقة الصحيحة'، بينما الفعالية تعني 'بلوغ الأهداف الصحيحة'." },
+            { q: "العلاقة الصحيحة بين السلطة والمسؤولية في الإدارة هي:", options: ["السلطة يجب أن تزيد عن المسؤولية", "المسؤولية يجب أن تقل عن السلطة", "يجب أن تتناسب السلطة مع المسؤولية (التكافؤ)", "لا يوجد علاقة مباشرة بينهما"], answer: "يجب أن تتناسب السلطة مع المسؤولية (التكافؤ)", rationale: "هذا المبدأ يضمن أن المدير لديه القوة الكافية (السلطة) لأداء الواجبات الموكلة إليه (المسؤولية)." },
+            { q: "المدرسة الإدارية التي كان تركيزها الأساسي على 'الكفاءة' ونظرت إلى العامل كجزء من الآلة هي:", options: ["مدرسة العلوم السلوكية", "المدرسة الكلاسيكية", "المدخل الظرفي", "مدخل النظم"], answer: "المدرسة الكلاسيكية", rationale: "المدرسة الكلاسيكية (بفروعها كالإدارة العلمية لتايلور) ركزت على زيادة الإنتاجية والكفاءة التشغيلية." },
+            { q: "جاءت 'مدرسة العلوم السلوكية' لتصحيح النقد الموجه للمدرسة الكلاسيكية من خلال التركيز على:", options: ["الأساليب الكمية وبحوث العمليات", "أهمية العنصر البشري والدوافع الاجتماعية والنفسية", "ضرورة أن يكون المدير قائداً دكتاتورياً", "الكفاءة التشغيلية وتخصص العمل"], answer: "أهمية العنصر البشري والدوافع الاجتماعية والنفسية", rationale: "المدرسة السلوكية ركزت على فهم سلوك الموظفين وتحفيزهم لتحقيق أهدافهم وأهداف المنظمة." },
+            { q: "المدخل الإداري الذي يرى أن 'القرار الصحيح' يعتمد على 'الموقف والظرف' وليس على مبادئ ثابتة في كل الأوقات هو:", options: ["مدخل النظم", "المدخل الظرفي (الموقفية)", "المدرسة الكلاسيكية", "مدخل المنظمة المتعلمة"], answer: "المدخل الظرفي (الموقفية)", rationale: "يفترض المدخل الظرفي أنه لا يوجد أفضل طريقة واحدة للإدارة، بل يجب أن تتكيف الإدارة مع متغيرات البيئة والموقف." },
+            { q: "آلية الدفاع التي تتضمن دفع الرغبات والدوافع المؤلمة والمرفوضة تماماً إلى اللاشعور لتجنب القلق الذي تسببه تسمى:", options: ["آلية التبرير", "آلية النقل والإزاحة", "آلية الكبت", "آلية النكوص"], answer: "آلية الكبت", rationale: "الكبت هو دفع الرغبات والدوافع المؤلمة إلى اللاشعور بشكل كامل (النسيان اللاإرادي)." },
+            { q: "إذا قام موظف بتفريغ غضبه تجاه مديره في وجه زميل أضعف منه، فهذا يمثل آلية دفاع تسمى:", options: ["التسامي", "النقل والإزاحة", "الإسقاط", "الإنكار"], answer: "النقل والإزاحة", rationale: "هو نقل المشاعر أو الغضب من مصدره الأصلي إلى هدف آخر أضعف أو أقل خطورة." },
+            { q: "دراسة كيفية تصرف الأفراد داخل العمل الجماعي، وتأثير هذا التصرف على أداء المؤسسة ككل هو تعريف:", options: ["السلوك التنظيمي", "علم الاجتماع", "الإدارة العليا", "بحوث العمليات"], answer: "السلوك التنظيمي", rationale: "السلوك التنظيمي هو مجال تطبيقي يدرس سلوك الفرد والجماعة والهيكل في بيئة العمل." },
+            { q: "المنظمة تعيش في بيئة 'تتحكم فيها عن طريق الإدارة': (صح / غلط)", options: ["صح", "غلط"], answer: "غلط", rationale: "المنظمة هي نظام مفتوح تتفاعل مع البيئة وتتأثر بها وتؤثر فيها، ولكنها لا تتحكم فيها بشكل مطلق." },
+            { q: "مدخل 'المنظمة المتعلمة' (Learning Organization) يركز على:", options: ["زيادة تخصص العمل وتقليل المهارات المطلوبة", "استخدام الأساليب الكمية والرياضية", "التعلم المستمر والخبرة وتطوير القدرة على التكيف مع التغيرات", "تركز اتخاذ القرارات في المستويات الإدارية العليا فقط"], answer: "التعلم المستمر والخبرة وتطوير القدرة على التكيف مع التغيرات", rationale: "المنظمة المتعلمة هي التي تسهل تعلم جميع أعضائها وتطور نفسها باستمرار لمواكبة التغيرات." },
+            { q: "العنصر الذي يمثل 'تحديد الهدف النهائي المطلوب تحقيقه' في عملية التخطيط هو:", options: ["تحديد الجدول الزمني", "تحديد الموارد اللازمة", "تحديد الأهداف", "تحديد وسائل التحقيق"], answer: "تحديد الأهداف", rationale: "الخطوة الأولى والأهم في التخطيط هي وضع الأهداف الذكية (SMART) التي تسعى المنظمة لتحقيقها." },
+            { q: "تعتبر وظائف الإدارة (التخطيط، التنظيم، التوجيه، الرقابة):", options: ["وظائف تمارسها الإدارة الدنيا فقط", "مستقلة عن بعضها البعض", "متداخلة ومترابطة وتؤدى في كل المستويات", "هي من مهام وفوائد المنظمة"], answer: "متداخلة ومترابطة وتؤدى في كل المستويات", rationale: "العملية الإدارية هي نظام متكامل، وتؤدى هذه الوظائف في الإدارة العليا والوسطى والدنيا، مع اختلاف التركيز." },
+            { q: "الوظيفة الإدارية التي تمثل 'الشكل المرتب والمنسق لأداء العمل' وتشمل توزيع المهام والصلاحيات والموارد هي:", options: ["التوجيه", "التنظيم", "الرقابة", "التخطيط"], answer: "التنظيم", rationale: "التنظيم هو بناء الهيكل الإداري وتنسيق الجهود والإجابة على سؤال 'كيف سننظم عملنا؟'." },
+            { q: "المنظمات التي لديها درجة عالية من التخصص، والعمليات موحدة بشكل كبير، وتعتمد على المبادئ الرسمية، تتصف بـ:", options: ["منظمات مرنة", "المنظمات غير الرسمية", "البيروقراطية (الرسمية والتوحيد)", "منظمات المشاريع"], answer: "البيروقراطية (الرسمية والتوحيد)", rationale: "البيروقراطية تتميز بالهيكل الرسمي، التخصص العالي، الالتزام بالقواعد والإجراءات الموحدة." },
+            { q: "آلية الدفاع التي تتضمن عزو صفات غير مرغوب فيها في الذات إلى الآخرين، مثل أن يتهم الشخص البخيل الآخرين بالبخل، تسمى:", options: ["النكوص", "الإسقاط", "التبرير", "التكوين العكسي"], answer: "الإسقاط", rationale: "الإسقاط هو إبعاد عيوب الذات ولصقها بالآخرين للتقليل من الشعور بالذنب أو القلق." },
+            { q: "إذا قام طالب يواجه صعوبات مالية كبيرة بتخيل نفسه يدير شركة عملاقة وينفق أموالاً طائلة، فإن آلية الدفاع هذه تسمى:", options: ["النقل والإزاحة", "الإسقاط", "التخيل (أحلام اليقظة)", "الكبت"], answer: "التخيل (أحلام اليقظة)", rationale: "التخيل هو إشباع الدوافع والرغبات غير المتحققة في الواقع عبر الخيال أو أحلام اليقظة." },
+            { q: "المدخل الإداري الذي ينظر إلى المنظمة على أنها 'نظام متكامل' يتكون من أجزاء مترابطة (المدخلات والعمليات والمخرجات) ويتفاعل مع بيئته هو:", options: ["المدرسة الكلاسيكية", "مدخل النظم", "مدرسة العلوم السلوكية", "المدخل الظرفي"], answer: "مدخل النظم", rationale: "مدخل النظم هو الإطار المفاهيمي الذي ينظر للمنظمة كنظام مفتوح يؤثر ويتأثر بالبيئة." },
+            { q: "التخطيط الذي يتميز بأنه 'قصير المدى' ويركز على الأهداف القريبة (اليومية/الأسبوعية) يسمى:", options: ["التخطيط الاستراتيجي", "التخطيط التكتيكي (التشغيلي)", "تحديد الأهداف", "التوجيه"], answer: "التخطيط التكتيكي (التشغيلي)", rationale: "التخطيط التشغيلي قصير المدى ويركز على كيفية تنفيذ الخطط الاستراتيجية في الأنشطة اليومية." },
+            { q: "أي من الوظائف الإدارية التالية هي الأكثر أهمية بالنسبة للإدارة العليا في المنظمة؟", options: ["الرقابة التشغيلية", "التنظيم (بناء الهيكل الإداري)", "التوجيه (التحفيز والقيادة)", "التخطيط (الاستراتيجي تحديداً)"], answer: "التخطيط (الاستراتيجي تحديداً)", rationale: "الإدارة العليا مسؤولة بالدرجة الأولى عن وضع الرؤية والأهداف بعيدة المدى (التخطيط الاستراتيجي)." },
+            { q: "منظمة 'غير هادفة للربح' يكون هدفها الرئيسي هو:", options: ["الربح الاقتصادي للملاك", "الربح الاجتماعي / الخدمي", "تخصص العمل وزيادة الكفاءة", "الأساليب الكمية في الإدارة"], answer: "الربح الاجتماعي / الخدمي", rationale: "المنظمات غير الهادفة للربح (مثل الجمعيات الخيرية) تركز على الأهداف الاجتماعية أو الخدمية." },
+            { q: "آلية الدفاع التي تُعتبر إيجابية نسبياً لأنها تحوّل الدوافع غير المقبولة إلى سلوكيات مقبولة ومفيدة اجتماعياً هي:", options: ["الكبت", "النقل والإزاحة", "التبرير", "التسامي"], answer: "التسامي", rationale: "التسامي هو تحويل الطاقة الناتجة عن رغبات غير مقبولة (مثل العدوانية) إلى عمل إيجابي ومقبول." },
+            { q: "الأساس الذي اعتمده مدخل 'علوم الإدارة/بحوث العمليات' في اتخاذ القرارات وحل المشكلات الإدارية هو:", options: ["العنصر البشري والسلوك الاجتماعي", "الأساليب الكمية والرياضية", "التكيف مع الظروف والمواقف المتغيرة", "وحدة الأمر والرقابة التشغيلية"], answer: "الأساليب الكمية والرياضية", rationale: "تستخدم هذه المدرسة النماذج الرياضية والإحصائية وبحوث العمليات لتحسين عملية اتخاذ القرار." },
+            { q: "في عملية الرقابة، الهدف من مقارنة الأداء الفعلي بالأداء المستهدف هو:", options: ["وضع خطط جديدة طويلة المدى", "تحديد الجدول الزمني لإنجاز المهام", "تحديد مدى الانحراف (الاختلاف) واتخاذ الإجراءات التصحيحية", "توزيع المهام والصلاحيات على الموظفين"], answer: "تحديد مدى الانحراف (الاختلاف) واتخاذ الإجراءات التصحيحية", rationale: "المقارنة هي لتشخيص الفجوة بين ما تم تحقيقه وما كان يجب تحقيقه، والخطوة التالية هي التصحيح." },
+            { q: "أي من التالي لا يعتبر من آليات الدفاع اللاشعورية في السلوك التنظيمي؟", options: ["الإسقاط", "الكبت", "تحديد الأهداف", "التبرير"], answer: "تحديد الأهداف", rationale: "تحديد الأهداف هو عنصر من عناصر وظيفة التخطيط، وهو عملية واعية ومدروسة وليست آلية دفاع." },
+            { q: "وظيفة 'التوجيه' الإدارية تعني:", options: ["تحديد الأهداف والخطوات اللازمة", "قياس الأداء ومقارنته بالمعايير", "التأثير غير العنيف في سلوك الأفراد لتحقيق الأهداف", "توزيع المهام والصلاحيات"], answer: "التأثير غير العنيف في سلوك الأفراد لتحقيق الأهداف", rationale: "التوجيه يشمل القيادة، التحفيز، والاتصال بهدف دفع الأفراد نحو الإنجاز." },
+            { q: "من مبادئ الإدارة (المدرسة الكلاسيكية) أن الموظف يتلقى الأوامر من رئيس واحد فقط، وهذا يسمى مبدأ:", options: ["تخصص العمل", "وحدة الأمر", "توازن السلطة والمسؤولية", "المركزية"], answer: "وحدة الأمر", rationale: "مبدأ وحدة الأمر (Unity of Command) ينص على أن يتلقى الموظف الأوامر من رئيس واحد فقط لتجنب التضارب." },
+            { q: "يقصد بمصطلح 'نطاق الإشراف' (Span of Control) في وظيفة التنظيم:", options: ["عدد الأهداف الاستراتيجية التي يحددها المدير", "عدد المرؤوسين الذين يشرف عليهم مدير واحد بفاعلية", "المدة الزمنية للتخطيط التشغيلي", "درجة الرسمية والبيروقراطية في المنظمة"], answer: "عدد المرؤوسين الذين يشرف عليهم مدير واحد بفاعلية", rationale: "نطاق الإشراف هو عدد الأفراد أو الوحدات التي يمكن لمدير واحد إدارتها وتوجيهها بشكل فعال ومناسب." },
+            { q: "إذا كانت 'السلطة' الممنوحة لمدير 'أقل' من 'المسؤولية' الملقاة على عاتقه، فإن النتيجة تكون:", options: ["زيادة الفعالية", "حدوث تبديد للموارد", "فشل المدير في أداء مهامه", "تحقيق التكافؤ الإداري"], answer: "فشل المدير في أداء مهامه", rationale: "عندما تكون السلطة أقل من المسؤولية، لا يمتلك المدير القوة الكافية لضمان تنفيذ مهامه، مما يؤدي إلى الفشل والإحباط." },
+            { q: "وفقاً لـ 'مدخل النظم'، فإن المواد الخام والموارد المالية والبشرية تمثل:", options: ["المخرجات", "العمليات", "المدخلات", "التغذية الراجعة"], answer: "المدخلات", rationale: "المدخلات هي الموارد التي تدخل النظام (المنظمة) لتحويلها إلى مخرجات عبر العمليات." },
+            { q: "أي من الأقوال التالية يمثل النقد الأساسي الموجه للمدرسة الكلاسيكية؟", options: ["ركزت على الأساليب الكمية بشكل مفرط", "أهملت وظيفة الرقابة كلياً", "نظرت إلى العامل كآلة تتأثر بالحوافز المادية فقط وأهملت الجانب الإنساني", "لم توضح العلاقة بين السلطة والمسؤولية"], answer: "نظرت إلى العامل كآلة تتأثر بالحوافز المادية فقط وأهملت الجانب الإنساني", rationale: "هذا هو النقد الرئيسي الذي أدى لظهور المدرسة السلوكية لتصحيح هذا القصور." },
+            { q: "آلية 'التبرير' (Rationalization) في آليات الدفاع تعني:", options: ["العودة لسلوك طفولي سابق", "إظهار عكس الشعور الحقيقي", "اختراع أسباب منطقية وغير حقيقية لتفسير سلوك غير مرغوب فيه", "تحويل الدافع غير المقبول لعمل إيجابي"], answer: "اختراع أسباب منطقية وغير حقيقية لتفسير سلوك غير مرغوب فيه", rationale: "التبرير هو خداع للذات عن طريق خلق تفسيرات تبدو مقبولة أو منطقية للسلوك أو الفشل غير المقبول." },
+            { q: "أي من المبادئ التالية يُعتبر أساساً لوظيفة 'التنظيم'؟", options: ["تحديد الأهداف", "التخصص وتقسيم العمل", "قياس الأداء", "التحفيز والقيادة"], answer: "التخصص وتقسيم العمل", rationale: "التخصص وتقسيم العمل هو المبدأ الأساسي الذي يبنى عليه الهيكل التنظيمي لتوزيع المهام بكفاءة." },
+            { q: "منظمة 'هادفة للربح' يكون هدفها الرئيسي هو:", options: ["الربح الاقتصادي للملاك", "الربح الاجتماعي / الخدمي", "استخدام النماذج الرياضية في الإدارة", "تنظيم الأنشطة الاجتماعية للفريق"], answer: "الربح الاقتصادي للملاك", rationale: "المنظمة الهادفة للربح هي التي يكون الدافع الأساسي لإنشائها هو تحقيق الأرباح المادية للمستثمرين أو الملاك." },
+            { q: "ما هي الوظيفة الإدارية التي تركز على التأكد من سير الخطط الموضوعة في المسار الصحيح؟", options: ["التوجيه", "الرقابة", "التنظيم", "التخطيط"], answer: "الرقابة", rationale: "الرقابة هي عملية متابعة الأداء ومقارنته بالمعايير وتصحيح الانحرافات." }
+            // تم إضافة سؤال واحد إضافي لضمان وجود 40 سؤالاً صحيحاً في قائمة الأسئلة (39 + 1)
+        ].slice(0, 40); // للتأكد من أن العدد لا يتجاوز 40 سؤالاً في حال التعديل.
+
+        let userAnswers = [];
+        let currentQuestionIndex = 0;
+
+        const quizArea = document.getElementById('quiz-area');
+        const nextButton = document.getElementById('next-button');
+        const submitButton = document.getElementById('submit-button');
+        const resultsArea = document.getElementById('results-area');
+        const scoreText = document.getElementById('score-text');
+        const reviewArea = document.getElementById('review-area');
+        const currentQNumSpan = document.getElementById('current-q-num');
+        const totalQCountSpan = document.getElementById('total-q-count');
+        const progressBarDiv = document.querySelector('#progress-bar > div');
+        
+        totalQCountSpan.textContent = questions.length;
+
+        function renderQuestion(index) {
+            if (index >= questions.length) {
+                submitQuiz();
+                return;
+            }
+            
+            const qData = questions[index];
+            const qNum = index + 1;
+            currentQNumSpan.textContent = qNum;
+
+            nextButton.classList.add('hidden');
+            nextButton.disabled = true;
+            nextButton.classList.add('disabled');
+
+            quizArea.innerHTML = `
+                <p class="text-xl md:text-2xl font-bold mb-6 text-gray-800">
+                    <span class="bg-primary text-white text-sm font-bold px-3 py-1 rounded-full ml-2">سؤال ${qNum}</span>
+                    ${qData.q}
+                </p>
+                <div class="space-y-4" id="options-container">
+                    ${qData.options.map((option, optIndex) => `
+                        <div class="flex items-center">
+                            <!-- Input hidden, label styled as the clickable option -->
+                            <input type="radio" id="q${qNum}opt${optIndex}" name="question${qNum}" value="${option}" class="option-input hidden" onchange="enableNextButton(this)">
+                            <label for="q${qNum}opt${optIndex}" class="option-label w-full block border border-gray-300 p-4 rounded-lg transition duration-150 text-gray-700 shadow-sm">
+                                ${option}
+                            </label>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            updateProgress(index);
+        }
+        
+        function enableNextButton(radioElement) {
+            // Store the answer temporarily
+            userAnswers[currentQuestionIndex] = radioElement.value;
+            
+            // Enable and show the next/submit button
+            nextButton.classList.remove('hidden', 'disabled');
+            nextButton.disabled = false;
+            
+            // Check if this is the last question to show the Submit button
+            if (currentQuestionIndex === questions.length - 1) {
+                nextButton.classList.add('hidden');
+                submitButton.classList.remove('hidden');
+            } else {
+                nextButton.classList.remove('hidden');
+                nextButton.textContent = 'السؤال التالي ←'; // التأكد من النص الصحيح
+                submitButton.classList.add('hidden');
+            }
+            
+            // Disable all options for the current question to prevent changing
+            document.getElementById('options-container').classList.add('disabled');
+            document.querySelectorAll('#options-container input[type="radio"]').forEach(radio => {
+                radio.disabled = true;
+            });
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion(currentQuestionIndex);
+                // Scroll to top of the card for better mobile experience
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            // Logic to check for submission handled in enableNextButton
+        }
+
+        function updateProgress(index) {
+            const percentage = ((index + 1) / questions.length) * 100;
+            progressBarDiv.style.width = `${percentage}%`;
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            const totalQuestions = questions.length;
+
+            questions.forEach((qData, index) => {
+                const userAnswer = userAnswers[index];
+                if (userAnswer === qData.answer) {
+                    score++;
+                }
+            });
+
+            const percentage = (score / totalQuestions) * 100;
+
+            quizArea.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            submitButton.classList.add('hidden');
+            resultsArea.classList.remove('hidden');
+            document.querySelector('header').classList.add('hidden'); // Hide header progress
+
+            scoreText.innerHTML = `لقد حصلت على: <span class="text-secondary">${score}</span>/${totalQuestions} (<span class="${percentage >= 50 ? 'text-green-600' : 'text-error'} font-extrabold">${percentage.toFixed(2)}%</span>)`;
+            
+            // Generate review details
+            renderReviewDetails();
+            window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll to the results
+        }
+
+        function renderReviewDetails() {
+            reviewArea.innerHTML = '';
+            questions.forEach((qData, index) => {
+                const qNum = index + 1;
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === qData.answer;
+                
+                const cardClass = isCorrect ? 'border-success' : 'border-error';
+                const statusText = isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة';
+                const statusColor = isCorrect ? 'text-success' : 'text-error';
+
+                const questionReview = document.createElement('div');
+                questionReview.className = `question-card bg-white p-5 border-4 rounded-lg ${cardClass}`;
+                
+                questionReview.innerHTML = `
+                    <p class="text-lg font-bold mb-2 text-gray-800">
+                        سؤال ${qNum}: ${qData.q}
+                    </p>
+                    <p class="text-md font-semibold ${statusColor} mb-2">
+                        الحالة: ${statusText}
+                    </p>
+                    <div class="p-3 bg-gray-50 rounded-md mb-3 border-r-4 border-gray-300">
+                        <p class="font-medium text-gray-700">إجابتك: <span class="${isCorrect ? 'text-success' : 'text-error'} font-bold">${userAnswer || 'لم تجب'}</span></p>
+                        ${!isCorrect ? `<p class="font-medium text-gray-700">الإجابة الصحيحة: <span class="text-success font-bold">${qData.answer}</span></p>` : ''}
+                    </div>
+                    <div class="rationale p-3 bg-primary/10 rounded-md text-gray-800 border-r-4 border-primary">
+                        <p class="font-bold text-primary mb-1">الشرح:</p>
+                        <p>${qData.rationale}</p>
+                    </div>
+                `;
+                reviewArea.appendChild(questionReview);
+            });
+        }
+
+
+        // Initial render
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuestion(currentQuestionIndex);
+        });
+  </script>
+</body>
+</html>
